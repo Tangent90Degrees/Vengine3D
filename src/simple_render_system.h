@@ -20,7 +20,7 @@ namespace Vengine {
 
         void render_game_objects(
             VkCommandBuffer          command_buffer,
-            const std::vector<GameObject> &game_objects
+            std::vector<GameObject> &game_objects
         ) const;
 
     private:

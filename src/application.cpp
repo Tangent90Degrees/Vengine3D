@@ -6,7 +6,6 @@
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
-#include <glm/gtc/constants.hpp>
 
 #include "application.h"
 #include "simple_render_system.h"
@@ -40,32 +39,74 @@ namespace Vengine {
         vkDeviceWaitIdle(device_.device());
     }
 
+    /**
+     * A temporary helper function, creates a 1 * 1 * 1 cube centered at offset
+     */
+    static std::unique_ptr<Model> create_cube_model(Device &device, const glm::vec3 offset) {
+        std::vector<Model::Vertex> vertices {
+            // left face (white)
+            { .position = { -.5f, -.5f, -.5f }, .color = { .9f, .9f, .9f } },
+            { .position = { -.5f, .5f, .5f }, .color = { .9f, .9f, .9f } },
+            { .position = { -.5f, -.5f, .5f }, .color = { .9f, .9f, .9f } },
+            { .position = { -.5f, -.5f, -.5f }, .color = { .9f, .9f, .9f } },
+            { .position = { -.5f, .5f, -.5f }, .color = { .9f, .9f, .9f } },
+            { .position = { -.5f, .5f, .5f }, .color = { .9f, .9f, .9f } },
+
+            // right face (yellow)
+            { .position = { .5f, -.5f, -.5f }, .color = { .8f, .8f, .1f } },
+            { .position = { .5f, .5f, .5f }, .color = { .8f, .8f, .1f } },
+            { .position = { .5f, -.5f, .5f }, .color = { .8f, .8f, .1f } },
+            { .position = { .5f, -.5f, -.5f }, .color = { .8f, .8f, .1f } },
+            { .position = { .5f, .5f, -.5f }, .color = { .8f, .8f, .1f } },
+            { .position = { .5f, .5f, .5f }, .color = { .8f, .8f, .1f } },
+
+            // top face (orange, remember y-axis points down)
+            { .position = { -.5f, -.5f, -.5f }, .color = { .9f, .6f, .1f } },
+            { .position = { .5f, -.5f, .5f }, .color = { .9f, .6f, .1f } },
+            { .position = { -.5f, -.5f, .5f }, .color = { .9f, .6f, .1f } },
+            { .position = { -.5f, -.5f, -.5f }, .color = { .9f, .6f, .1f } },
+            { .position = { .5f, -.5f, -.5f }, .color = { .9f, .6f, .1f } },
+            { .position = { .5f, -.5f, .5f }, .color = { .9f, .6f, .1f } },
+
+            // bottom face (red)
+            { .position = { -.5f, .5f, -.5f }, .color = { .8f, .1f, .1f } },
+            { .position = { .5f, .5f, .5f }, .color = { .8f, .1f, .1f } },
+            { .position = { -.5f, .5f, .5f }, .color = { .8f, .1f, .1f } },
+            { .position = { -.5f, .5f, -.5f }, .color = { .8f, .1f, .1f } },
+            { .position = { .5f, .5f, -.5f }, .color = { .8f, .1f, .1f } },
+            { .position = { .5f, .5f, .5f }, .color = { .8f, .1f, .1f } },
+
+            // nose face (blue)
+            { .position = { -.5f, -.5f, 0.5f }, .color = { .1f, .1f, .8f } },
+            { .position = { .5f, .5f, 0.5f }, .color = { .1f, .1f, .8f } },
+            { .position = { -.5f, .5f, 0.5f }, .color = { .1f, .1f, .8f } },
+            { .position = { -.5f, -.5f, 0.5f }, .color = { .1f, .1f, .8f } },
+            { .position = { .5f, -.5f, 0.5f }, .color = { .1f, .1f, .8f } },
+            { .position = { .5f, .5f, 0.5f }, .color = { .1f, .1f, .8f } },
+
+            // tail face (green)
+            { .position = { -.5f, -.5f, -0.5f }, .color = { .1f, .8f, .1f } },
+            { .position = { .5f, .5f, -0.5f }, .color = { .1f, .8f, .1f } },
+            { .position = { -.5f, .5f, -0.5f }, .color = { .1f, .8f, .1f } },
+            { .position = { -.5f, -.5f, -0.5f }, .color = { .1f, .8f, .1f } },
+            { .position = { .5f, -.5f, -0.5f }, .color = { .1f, .8f, .1f } },
+            { .position = { .5f, .5f, -0.5f }, .color = { .1f, .8f, .1f } },
+        };
+        for (auto &[position, color] : vertices) {
+            position += offset;
+        }
+        return std::make_unique<Model>(device, vertices);
+    }
+
 
     void Application::load_game_objects() {
-        std::vector<Model::Vertex> vertices {
-            {
-                .position { 0.F, -0.5F },
-                .color { 1.F, 0.F, 0.F }
-            },
-            {
-                .position = { 0.5F, 0.5F },
-                .color { 0.F, 1.F, 0.F }
-            },
-            {
-                .position = { -0.5F, 0.5F },
-                .color { 0.F, 0.F, 1.F }
-            }
-        };
-        const auto model = std::make_shared<Model>(device_, vertices);
+        const std::shared_ptr model = create_cube_model(device_, { 0.F, 0.F, 0.F });
 
-        auto triangle  = GameObject::create();
-        triangle.model = model;
-        triangle.color = { .1F, .8F, .1F };
+        auto cube = GameObject::create();
 
-        triangle.transform.translation.x = .2F;
-        triangle.transform.scale         = { 2.F, .5F };
-        triangle.transform.rotation      = .25F * glm::two_pi<float>();
-
-        game_objects_.push_back(std::move(triangle));
+        cube.model                 = model;
+        cube.transform.translation = { 0.F, 0.F, .5F };
+        cube.transform.scale       = { .5F, .5F, .5F };
+        game_objects_.push_back(std::move(cube));
     }
 }

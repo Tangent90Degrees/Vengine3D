@@ -11,8 +11,7 @@
 namespace Vengine {
     namespace {
         struct SimplePushConstantData {
-            glm::mat2 transform { 1.F };
-            glm::vec2 offset;
+            glm::mat4 transform { 1.F };
             alignas(16)
             glm::vec3 color;
         };
@@ -30,17 +29,22 @@ namespace Vengine {
     }
 
     void SimpleRenderSystem::render_game_objects(
-        const VkCommandBuffer          command_buffer,
-        const std::vector<GameObject> &game_objects
+        const VkCommandBuffer    command_buffer,
+        std::vector<GameObject> &game_objects
     ) const {
         pipeline_->bind(command_buffer);
 
-        for (const auto &obj : game_objects) {
+        for (auto &obj : game_objects) {
+            obj.transform.rotation.y =
+                glm::mod(obj.transform.rotation.y + 0.01F, glm::two_pi<float>());
+            obj.transform.rotation.x =
+                glm::mod(obj.transform.rotation.x + 0.005F, glm::two_pi<float>());
+
             SimplePushConstantData push {
                 .transform = obj.transform.mat(),
-                .offset    = obj.transform.translation,
                 .color     = obj.color
             };
+
             vkCmdPushConstants(
                 command_buffer,
                 pipeline_layout_,

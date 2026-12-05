@@ -7,28 +7,29 @@
 #define VENGINE_GAME_OBJECT_H
 
 #include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 #include "model.h"
 
 namespace Vengine {
-    struct Transform2DComponent {
-        glm::vec2 translation = { 0.F, 0.F };
-        float     rotation    = 0.F;
-        glm::vec2 scale       = { 1.F, 1.F };
+    struct TransformComponent {
+        glm::vec3 translation = { 0.F, 0.F, 0.F };
+        glm::vec3 rotation    = { 0.F, 0.F, 0.F };
+        glm::vec3 scale       = { 1.F, 1.F, 1.F };
 
-        [[nodiscard]] glm::mat2 mat() const {
-            const float s = glm::sin(rotation);
-            const float c = glm::cos(rotation);
+        /**
+         * Calculates the transformation 4 * 4 matrix
+         * @return The matrix corresponds to translate * Ry * Rx * Rz * scale transformation
+         */
+        [[nodiscard]] glm::mat4 mat() const {
+            auto transform = glm::translate(glm::mat4(1.F), translation);
 
-            const glm::mat2 rot_mat = {
-                { c, s },
-                { -s, c },
-            };
-            const glm::mat2 scale_mat = {
-                { scale.x, 0.F },
-                { 0.F, scale.y }
-            };
-            return rot_mat * scale_mat;
+            transform = glm::rotate(transform, rotation.y, { 0.F, 1.F, 0.F });
+            transform = glm::rotate(transform, rotation.x, { 1.F, 0.F, 0.F });
+            transform = glm::rotate(transform, rotation.z, { 0.F, 0.F, 1.F });
+
+            transform = glm::scale(transform, scale);
+            return transform;
         }
     };
 
@@ -51,7 +52,7 @@ namespace Vengine {
 
         std::shared_ptr<Model> model;
         glm::vec3              color = { 0.F, 0.F, 0.F };
-        Transform2DComponent   transform;
+        TransformComponent     transform;
 
     private:
         explicit GameObject(const id_t id)
