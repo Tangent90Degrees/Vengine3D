@@ -38,7 +38,9 @@ Vulkan = executable(
         'src/model.h',
         'src/model.cpp',
         'src/game_object.h',
-        'src/game_object.cpp'
+        'src/game_object.cpp',
+        'src/camera.h',
+        'src/camera.cpp'
     ],
     # include_directories : [volk_inc, vma_inc],
     dependencies : [glfw_dep, vulkan_dep, glm_dep],

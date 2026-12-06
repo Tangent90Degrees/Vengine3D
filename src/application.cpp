@@ -8,6 +8,7 @@
 #include <glm/glm.hpp>
 
 #include "application.h"
+#include "camera.h"
 #include "simple_render_system.h"
 
 namespace Vengine {
@@ -21,9 +22,14 @@ namespace Vengine {
         const SimpleRenderSystem simple_render_system {
             device_, renderer_.swap_chain_render_pass()
         };
+        Camera camera;
 
         while (!window_.should_close()) {
             glfwPollEvents();
+            const float aspect = renderer_.aspect_ratio();
+            // camera.set_orthographic(-aspect, aspect, -1, 1, -1, 1);
+            camera.set_prospective(glm::radians(50.F), aspect, .1F, 10.F);
+
 
             if (const auto command_buffer = renderer_.begin_frame()) {
                 // begin offscreen shadow pass
@@ -31,7 +37,7 @@ namespace Vengine {
                 // end offscreen shadow pass
 
                 renderer_.begin_swap_chain_render_pass(command_buffer);
-                simple_render_system.render_game_objects(command_buffer, game_objects_);
+                simple_render_system.render_game_objects(command_buffer, game_objects_, camera);
                 renderer_.end_swap_chain_render_pass(command_buffer);
                 renderer_.end_frame();
             }
@@ -105,7 +111,7 @@ namespace Vengine {
         auto cube = GameObject::create();
 
         cube.model                 = model;
-        cube.transform.translation = { 0.F, 0.F, .5F };
+        cube.transform.translation = { 0.F, 0.F, 2.5F };
         cube.transform.scale       = { .5F, .5F, .5F };
         game_objects_.push_back(std::move(cube));
     }

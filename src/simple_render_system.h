@@ -5,6 +5,7 @@
 #ifndef VENGINE_SIMPLE_RENDER_SYSTEM_H
 #define VENGINE_SIMPLE_RENDER_SYSTEM_H
 
+#include "camera.h"
 #include "device.h"
 #include "game_object.h"
 #include "pipeline.h"
@@ -20,7 +21,8 @@ namespace Vengine {
 
         void render_game_objects(
             VkCommandBuffer          command_buffer,
-            std::vector<GameObject> &game_objects
+            std::vector<GameObject> &game_objects,
+            const Camera &           camera
         ) const;
 
     private:

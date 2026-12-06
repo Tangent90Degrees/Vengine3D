@@ -30,7 +30,8 @@ namespace Vengine {
 
     void SimpleRenderSystem::render_game_objects(
         const VkCommandBuffer    command_buffer,
-        std::vector<GameObject> &game_objects
+        std::vector<GameObject> &game_objects,
+        const Camera &           camera
     ) const {
         pipeline_->bind(command_buffer);
 
@@ -41,7 +42,7 @@ namespace Vengine {
                 glm::mod(obj.transform.rotation.x + 0.005F, glm::two_pi<float>());
 
             SimplePushConstantData push {
-                .transform = obj.transform.mat(),
+                .transform = camera.projection_mat() * obj.transform.mat(),
                 .color     = obj.color
             };
 

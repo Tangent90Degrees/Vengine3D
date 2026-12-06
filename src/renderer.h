@@ -24,7 +24,11 @@ namespace Vengine {
 
         [[nodiscard]] VkRenderPass swap_chain_render_pass() const {
             return swap_chain_->render_pass();
-        };
+        }
+
+        [[nodiscard]] float aspect_ratio() const {
+            return swap_chain_->extent_aspect_ratio();
+        }
 
         [[nodiscard]] bool is_frame_in_progress() const { return is_frame_started_; }
 
