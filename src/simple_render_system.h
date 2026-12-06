@@ -21,7 +21,7 @@ namespace Vengine {
 
         void render_game_objects(
             VkCommandBuffer          command_buffer,
-            std::vector<GameObject> &game_objects,
+            const std::vector<GameObject> &game_objects,
             const Camera &           camera
         ) const;
 

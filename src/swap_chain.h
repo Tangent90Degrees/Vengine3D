@@ -68,12 +68,12 @@ namespace Vengine {
 
         [[nodiscard]] VkExtent2D choose_swap_extent(const VkSurfaceCapabilitiesKHR &capabilities) const;
 
-        VkFormat   swap_chain_image_format_;
-        VkFormat   swap_chain_depth_format_;
-        VkExtent2D swap_chain_extent_;
+        VkFormat   swap_chain_image_format_ = {};
+        VkFormat   swap_chain_depth_format_ = {};
+        VkExtent2D swap_chain_extent_       = {};
 
         std::vector<VkFramebuffer> swap_chain_framebuffers_;
-        VkRenderPass               render_pass_;
+        VkRenderPass               render_pass_ {};
 
         std::vector<VkImage>        depth_images_;
         std::vector<VkDeviceMemory> depth_image_memories_;

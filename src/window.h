@@ -27,6 +27,8 @@ namespace Vengine {
         Window(const Window &)            = delete;
         Window &operator=(const Window &) = delete;
 
+        operator GLFWwindow *() const { return window_; }
+
         [[nodiscard]] bool should_close() const { return glfwWindowShouldClose(window_); }
         [[nodiscard]] bool was_resized() const { return framebuffer_resized_; }
 

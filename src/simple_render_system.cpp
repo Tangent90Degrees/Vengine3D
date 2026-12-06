@@ -29,20 +29,15 @@ namespace Vengine {
     }
 
     void SimpleRenderSystem::render_game_objects(
-        const VkCommandBuffer    command_buffer,
-        std::vector<GameObject> &game_objects,
-        const Camera &           camera
+        const VkCommandBuffer          command_buffer,
+        const std::vector<GameObject> &game_objects,
+        const Camera &                 camera
     ) const {
         pipeline_->bind(command_buffer);
 
         const auto projection_view = camera.projection_mat() * camera.view_mat();
 
         for (auto &obj : game_objects) {
-            obj.transform.rotation.y =
-                glm::mod(obj.transform.rotation.y + 0.01F, glm::two_pi<float>());
-            obj.transform.rotation.x =
-                glm::mod(obj.transform.rotation.x + 0.005F, glm::two_pi<float>());
-
             SimplePushConstantData push {
                 .transform = projection_view * obj.transform.mat(),
                 .color     = obj.color

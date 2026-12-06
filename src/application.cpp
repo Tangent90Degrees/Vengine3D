@@ -7,8 +7,11 @@
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
 
+#include <chrono>
+
 #include "application.h"
 #include "camera.h"
+#include "keyboard_movement_controller.h"
 #include "simple_render_system.h"
 
 namespace Vengine {
@@ -23,13 +26,25 @@ namespace Vengine {
             device_, renderer_.swap_chain_render_pass()
         };
         Camera camera;
-        // camera.set_view_direction({ 0.F, 0.F, 0.F }, { .5F, 0.F, 1.F });
-        camera.set_view_target({ -1.F, -1.F, 2.F }, { 0.F, 0.F, 2.5F });
+
+        auto                       viewer_obj = GameObject::create();
+        KeyboardMovementController cam_controller;
+
+        auto current_time = std::chrono::high_resolution_clock::now();
 
         while (!window_.should_close()) {
             glfwPollEvents();
+
+            const auto  new_time   = std::chrono::high_resolution_clock::now();
+            const float delta_time = std::chrono::duration<float>(new_time - current_time).count();
+            current_time           = new_time;
+
+            // delta_time = glm::min(delta_time, MAX_DELTA_TIME);
+
+            cam_controller.move_in_plane_XZ(window_, delta_time, viewer_obj);
+            camera.set_view_YXZ(viewer_obj.transform.translation, viewer_obj.transform.rotation);
+
             const float aspect = renderer_.aspect_ratio();
-            // camera.set_orthographic(-aspect, aspect, -1, 1, -1, 1);
             camera.set_prospective(glm::radians(50.F), aspect, .1F, 10.F);
 
 

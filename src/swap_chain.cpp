@@ -502,11 +502,11 @@ namespace Vengine {
             }
         }
 
-        // for (const auto &availablePresentMode : available_present_modes) {
-        //   if (availablePresentMode == VK_PRESENT_MODE_IMMEDIATE_KHR) {
-        //     std::cout << "Present mode: Immediate" << std::endl;
-        //     return availablePresentMode;
-        //   }
+        // for (const auto &available_present_mode : available_present_modes) {
+        //     if (available_present_mode == VK_PRESENT_MODE_IMMEDIATE_KHR) {
+        //         std::cout << "Present mode: Immediate" << std::endl;
+        //         return available_present_mode;
+        //     }
         // }
 
         std::cout << "Present mode: V-Sync" << std::endl;

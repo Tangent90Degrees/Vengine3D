@@ -40,7 +40,9 @@ Vulkan = executable(
         'src/game_object.h',
         'src/game_object.cpp',
         'src/camera.h',
-        'src/camera.cpp'
+        'src/camera.cpp',
+        'src/keyboard_movement_controller.h',
+        'src/keyboard_movement_controller.cpp'
     ],
     # include_directories : [volk_inc, vma_inc],
     dependencies : [glfw_dep, vulkan_dep, glm_dep],
