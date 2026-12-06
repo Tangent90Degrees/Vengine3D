@@ -23,6 +23,8 @@ namespace Vengine {
             device_, renderer_.swap_chain_render_pass()
         };
         Camera camera;
+        // camera.set_view_direction({ 0.F, 0.F, 0.F }, { .5F, 0.F, 1.F });
+        camera.set_view_target({ -1.F, -1.F, 2.F }, { 0.F, 0.F, 2.5F });
 
         while (!window_.should_close()) {
             glfwPollEvents();

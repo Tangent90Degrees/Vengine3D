@@ -35,6 +35,8 @@ namespace Vengine {
     ) const {
         pipeline_->bind(command_buffer);
 
+        const auto projection_view = camera.projection_mat() * camera.view_mat();
+
         for (auto &obj : game_objects) {
             obj.transform.rotation.y =
                 glm::mod(obj.transform.rotation.y + 0.01F, glm::two_pi<float>());
@@ -42,7 +44,7 @@ namespace Vengine {
                 glm::mod(obj.transform.rotation.x + 0.005F, glm::two_pi<float>());
 
             SimplePushConstantData push {
-                .transform = camera.projection_mat() * obj.transform.mat(),
+                .transform = projection_view * obj.transform.mat(),
                 .color     = obj.color
             };
 
