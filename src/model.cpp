@@ -35,15 +35,20 @@ namespace Vengine {
     }
 
 
-    Model::Model(Device &device, const std::vector<Vertex> &vertices)
+    Model::Model(Device &device, const Builder &builder)
         : device_(device) {
-        create_vertex_buffer(vertices);
+        create_vertex_buffer(builder.vertices);
+        create_index_buffer(builder.indices);
     }
-
 
     Model::~Model() {
         vkDestroyBuffer(device_.device(), vertex_buffer_, nullptr);
         vkFreeMemory(device_.device(), vertex_buffer_memory_, nullptr);
+
+        if (has_index_buffer_) {
+            vkDestroyBuffer(device_.device(), index_buffer_, nullptr);
+            vkFreeMemory(device_.device(), index_buffer_memory_, nullptr);
+        }
     }
 
 
@@ -51,11 +56,32 @@ namespace Vengine {
         const VkBuffer         buffers[] { vertex_buffer_ };
         constexpr VkDeviceSize offsets[] { 0 };
         vkCmdBindVertexBuffers(command_buffer, 0, 1, buffers, offsets);
+
+        if (has_index_buffer_) {
+            vkCmdBindIndexBuffer(command_buffer, index_buffer_, 0, VK_INDEX_TYPE_UINT32);
+        }
     }
 
 
     void Model::draw(const VkCommandBuffer command_buffer) const {
-        vkCmdDraw(command_buffer, vertex_count_, 1, 0, 0);
+        if (has_index_buffer_) {
+            vkCmdDrawIndexed(
+                command_buffer,
+                index_count_,
+                1,
+                0,
+                0,
+                0
+            );
+        } else {
+            vkCmdDraw(
+                command_buffer,
+                vertex_count_,
+                1,
+                0,
+                0
+            );
+        }
     }
 
 
@@ -63,17 +89,73 @@ namespace Vengine {
         vertex_count_ = static_cast<uint32_t>(vertices.size());
         assert(vertex_count_ >= 3 && "Vertex count must be greater than 3");
         const VkDeviceSize buffer_size = sizeof(Vertex) * vertex_count_;
+
+        VkBuffer       staging_buffer;
+        VkDeviceMemory staging_buffer_memory;
+
         device_.create_buffer(
             buffer_size,
-            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+            staging_buffer,
+            staging_buffer_memory
+        );
+
+        void *data;
+        vkMapMemory(device_.device(), staging_buffer_memory, 0, buffer_size, 0, &data);
+        memcpy(data, vertices.data(), buffer_size);
+        vkUnmapMemory(device_.device(), staging_buffer_memory);
+
+        device_.create_buffer(
+            buffer_size,
+            VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
             vertex_buffer_,
             vertex_buffer_memory_
         );
 
+        device_.copy_buffer(staging_buffer, vertex_buffer_, buffer_size);
+
+        vkDestroyBuffer(device_.device(), staging_buffer, nullptr);
+        vkFreeMemory(device_.device(), staging_buffer_memory, nullptr);
+    }
+
+
+    void Model::create_index_buffer(const std::vector<uint32_t> &indices) {
+        index_count_      = static_cast<uint32_t>(indices.size());
+        has_index_buffer_ = index_count_ > 0;
+
+        if (!has_index_buffer_) return;
+
+        const VkDeviceSize buffer_size = sizeof(uint32_t) * index_count_;
+
+        VkBuffer       staging_buffer;
+        VkDeviceMemory staging_buffer_memory;
+
+        device_.create_buffer(
+            buffer_size,
+            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+            staging_buffer,
+            staging_buffer_memory
+        );
+
         void *data;
-        vkMapMemory(device_.device(), vertex_buffer_memory_, 0, buffer_size, 0, &data);
-        memcpy(data, vertices.data(), buffer_size);
-        vkUnmapMemory(device_.device(), vertex_buffer_memory_);
+        vkMapMemory(device_.device(), staging_buffer_memory, 0, buffer_size, 0, &data);
+        memcpy(data, indices.data(), buffer_size);
+        vkUnmapMemory(device_.device(), staging_buffer_memory);
+
+        device_.create_buffer(
+            buffer_size,
+            VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT,
+            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+            index_buffer_,
+            index_buffer_memory_
+        );
+
+        device_.copy_buffer(staging_buffer, index_buffer_, buffer_size);
+
+        vkDestroyBuffer(device_.device(), staging_buffer, nullptr);
+        vkFreeMemory(device_.device(), staging_buffer_memory, nullptr);
     }
 } // Vengine

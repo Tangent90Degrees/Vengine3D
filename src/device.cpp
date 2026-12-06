@@ -501,8 +501,8 @@ namespace Vengine {
     }
 
     void Device::copy_buffer(
-        const VkBuffer     src_buffer,
-        const VkBuffer     dst_buffer,
+        const VkBuffer     src,
+        const VkBuffer     dst,
         const VkDeviceSize size
     ) const {
         const VkCommandBuffer command_buffer = begin_single_time_commands();
@@ -512,7 +512,7 @@ namespace Vengine {
             .dstOffset = 0,
             .size      = size
         };
-        vkCmdCopyBuffer(command_buffer, src_buffer, dst_buffer, 1, &copy_region);
+        vkCmdCopyBuffer(command_buffer, src, dst, 1, &copy_region);
 
         end_single_time_commands(command_buffer);
     }

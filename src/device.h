@@ -80,7 +80,7 @@ namespace Vengine {
         [[nodiscard]] VkCommandBuffer begin_single_time_commands() const;
 
         void end_single_time_commands(VkCommandBuffer command_buffer) const;
-        void copy_buffer(VkBuffer src_buffer, VkBuffer dst_buffer, VkDeviceSize size) const;
+        void copy_buffer(VkBuffer src, VkBuffer dst, VkDeviceSize size) const;
 
         void copy_buffer_to_image(
             VkBuffer buffer,
