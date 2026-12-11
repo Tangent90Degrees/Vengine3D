@@ -6,6 +6,7 @@
 #ifndef VENGINE_MODEL_H
 #define VENGINE_MODEL_H
 
+#include <filesystem>
 #define GLM_FORCE_RADIANS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
 #include <glm/glm.hpp>
@@ -18,18 +19,31 @@ namespace Vengine {
         struct Vertex {
             glm::vec3 position;
             glm::vec3 color;
+            glm::vec3 normal;
+            glm::vec2 uv;
 
             static std::vector<VkVertexInputBindingDescription>   binding_descriptions();
             static std::vector<VkVertexInputAttributeDescription> attribute_descriptions();
+
+            bool operator==(const Vertex &other) const {
+                return position == other.position &&
+                       color == other.color &&
+                       normal == other.normal &&
+                       uv == other.uv;
+            }
         };
 
         struct Builder {
             std::vector<Vertex>   vertices;
             std::vector<uint32_t> indices;
+
+            void load(const std::filesystem::path &path);
         };
 
         Model(Device &device, const Builder &builder);
         ~Model();
+
+        static std::unique_ptr<Model> create_from_file(Device &device, const std::filesystem::path &path);
 
         Model(const Model &)            = delete;
         Model &operator=(const Model &) = delete;

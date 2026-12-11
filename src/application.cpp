@@ -62,80 +62,18 @@ namespace Vengine {
         vkDeviceWaitIdle(device_.device());
     }
 
-    /**
-     * A temporary helper function, creates a 1 * 1 * 1 cube centered at offset
-     */
-    static std::unique_ptr<Model> create_cube_model(Device &device, const glm::vec3 offset) {
-        Model::Builder builder {
-            .vertices {
-                // left face (white)
-                { .position = { -.5f, -.5f, -.5f }, .color = { .9f, .9f, .9f } },
-                { .position = { -.5f, .5f, .5f }, .color = { .9f, .9f, .9f } },
-                { .position = { -.5f, -.5f, .5f }, .color = { .9f, .9f, .9f } },
-                { .position = { -.5f, .5f, -.5f }, .color = { .9f, .9f, .9f } },
-
-                // right face (yellow)
-                { .position = { .5f, -.5f, -.5f }, .color = { .8f, .8f, .1f } },
-                { .position = { .5f, .5f, .5f }, .color = { .8f, .8f, .1f } },
-                { .position = { .5f, -.5f, .5f }, .color = { .8f, .8f, .1f } },
-                { .position = { .5f, .5f, -.5f }, .color = { .8f, .8f, .1f } },
-
-                // top face (orange, remember y axis points down)
-                { .position = { -.5f, -.5f, -.5f }, .color = { .9f, .6f, .1f } },
-                { .position = { .5f, -.5f, .5f }, .color = { .9f, .6f, .1f } },
-                { .position = { -.5f, -.5f, .5f }, .color = { .9f, .6f, .1f } },
-                { .position = { .5f, -.5f, -.5f }, .color = { .9f, .6f, .1f } },
-
-                // bottom face (red)
-                { .position = { -.5f, .5f, -.5f }, .color = { .8f, .1f, .1f } },
-                { .position = { .5f, .5f, .5f }, .color = { .8f, .1f, .1f } },
-                { .position = { -.5f, .5f, .5f }, .color = { .8f, .1f, .1f } },
-                { .position = { .5f, .5f, -.5f }, .color = { .8f, .1f, .1f } },
-
-                // nose face (blue)
-                { .position = { -.5f, -.5f, 0.5f }, .color = { .1f, .1f, .8f } },
-                { .position = { .5f, .5f, 0.5f }, .color = { .1f, .1f, .8f } },
-                { .position = { -.5f, .5f, 0.5f }, .color = { .1f, .1f, .8f } },
-                { .position = { .5f, -.5f, 0.5f }, .color = { .1f, .1f, .8f } },
-
-                // tail face (green)
-                { .position = { -.5f, -.5f, -0.5f }, .color = { .1f, .8f, .1f } },
-                { .position = { .5f, .5f, -0.5f }, .color = { .1f, .8f, .1f } },
-                { .position = { -.5f, .5f, -0.5f }, .color = { .1f, .8f, .1f } },
-                { .position = { .5f, -.5f, -0.5f }, .color = { .1f, .8f, .1f } },
-            },
-            .indices {
-                0, 1, 2,
-                0, 3, 1,
-                4, 5, 6,
-                4, 7, 5,
-                8, 9, 10,
-                8, 11, 9,
-                12, 13, 14,
-                12, 15, 13,
-                16, 17, 18,
-                16, 19, 17,
-                20, 21, 22,
-                20, 23, 21
-            }
-        };
-
-        for (auto &[position, color] : builder.vertices) {
-            position += offset;
-        }
-
-        return std::make_unique<Model>(device, builder);
-    }
-
 
     void Application::load_game_objects() {
-        const std::shared_ptr model = create_cube_model(device_, { 0.F, 0.F, 0.F });
+        const std::shared_ptr model = Model::create_from_file(
+            device_,
+            std::filesystem::path(MODEL_DIR) / "smooth_vase.obj"
+        );
 
-        auto cube = GameObject::create();
+        auto game_object = GameObject::create();
 
-        cube.model                 = model;
-        cube.transform.translation = { 0.F, 0.F, 2.5F };
-        cube.transform.scale       = { .5F, .5F, .5F };
-        game_objects_.push_back(std::move(cube));
+        game_object.model                 = model;
+        game_object.transform.translation = { 0.F, 0.F, 2.5F };
+        game_object.transform.scale       = { 3.F, 3.F, 3.F };
+        game_objects_.push_back(std::move(game_object));
     }
 }

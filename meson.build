@@ -10,6 +10,9 @@ add_project_link_arguments('-mmacosx-version-min=27.2', language : 'cpp')
 shader_dir = meson.current_source_dir() / 'shaders'
 add_project_arguments('-DSHADER_DIR="@0@"'.format(shader_dir), language : 'cpp')
 
+model_dir = meson.current_source_dir() / 'models'
+add_project_arguments('-DMODEL_DIR="@0@"'.format(model_dir), language : 'cpp')
+
 #volk_inc = include_directories('external/volk')
 #vma_inc  = include_directories('external/vma')
 
@@ -21,6 +24,8 @@ Vulkan = executable(
     'Vulkan',
     sources : [
         'src/main.cpp',
+        'src/utils.h',
+        'src/utils.cpp',
         'src/application.h',
         'src/application.cpp',
         'src/window.h',
@@ -42,7 +47,8 @@ Vulkan = executable(
         'src/camera.h',
         'src/camera.cpp',
         'src/keyboard_movement_controller.h',
-        'src/keyboard_movement_controller.cpp'
+        'src/keyboard_movement_controller.cpp',
+        'src/tiny_obj_loader.h'
     ],
     # include_directories : [volk_inc, vma_inc],
     dependencies : [glfw_dep, vulkan_dep, glm_dep],

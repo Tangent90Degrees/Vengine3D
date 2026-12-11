@@ -3,7 +3,23 @@
  * Created by Victor Liu on 12/1/26.
  */
 
+
+#include <iostream>
+#include <glm/gtx/hash.hpp>
+
 #include "model.h"
+#define TINYOBJLOADER_IMPLEMENTATION
+#include "tiny_obj_loader.h"
+#include "utils.h"
+
+template <>
+struct std::hash<Vengine::Model::Vertex> {
+    size_t operator()(const Vengine::Model::Vertex &vertex) const noexcept {
+        size_t seed = 0;
+        Vengine::hash_combine(seed, vertex.position, vertex.color, vertex.uv);
+        return seed;
+    }
+};
 
 namespace Vengine {
     std::vector<VkVertexInputBindingDescription> Model::Vertex::binding_descriptions() {
@@ -35,6 +51,70 @@ namespace Vengine {
     }
 
 
+    void Model::Builder::load(const std::filesystem::path &path) {
+        tinyobj::attrib_t                attrib;
+        std::vector<tinyobj::shape_t>    shapes;
+        std::vector<tinyobj::material_t> materials;
+        std::string                      warn, err;
+
+        if (!tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, path.c_str())) {
+            throw std::runtime_error(warn + err);
+        }
+
+        vertices.clear();
+        indices.clear();
+
+        std::unordered_map<Vertex, uint32_t> unique_vertices;
+
+        for (const auto &shape : shapes) {
+            for (const auto &[vertex_index, normal_index, tex_coord_index]
+                 : shape.mesh.indices) {
+                Vertex vertex = {};
+
+                if (vertex_index >= 0) {
+                    vertex.position = {
+                        attrib.vertices[3 * vertex_index + 0],
+                        attrib.vertices[3 * vertex_index + 1],
+                        attrib.vertices[3 * vertex_index + 2]
+                    };
+
+                    const size_t color_index = 3 * vertex_index + 2;
+
+                    vertex.color =
+                        color_index < attrib.colors.size()
+                            ? glm::vec3 {
+                                attrib.colors[color_index - 2],
+                                attrib.colors[color_index - 1],
+                                attrib.colors[color_index - 0]
+                            }
+                            : glm::vec3 { 1.F, 1.F, 1.F };
+                }
+
+                if (normal_index >= 0) {
+                    vertex.normal = {
+                        attrib.normals[3 * normal_index + 0],
+                        attrib.normals[3 * normal_index + 1],
+                        attrib.normals[3 * normal_index + 2]
+                    };
+                }
+
+                if (tex_coord_index >= 0) {
+                    vertex.uv = {
+                        attrib.texcoords[2 * tex_coord_index + 0],
+                        attrib.texcoords[2 * tex_coord_index + 1]
+                    };
+                }
+
+                if (!unique_vertices.contains(vertex)) {
+                    unique_vertices[vertex] = static_cast<uint32_t>(vertices.size());
+                    vertices.push_back(vertex);
+                }
+                indices.push_back(unique_vertices[vertex]);
+            }
+        }
+    }
+
+
     Model::Model(Device &device, const Builder &builder)
         : device_(device) {
         create_vertex_buffer(builder.vertices);
@@ -49,6 +129,13 @@ namespace Vengine {
             vkDestroyBuffer(device_.device(), index_buffer_, nullptr);
             vkFreeMemory(device_.device(), index_buffer_memory_, nullptr);
         }
+    }
+
+    std::unique_ptr<Model> Model::create_from_file(Device &device, const std::filesystem::path &path) {
+        Builder builder;
+        builder.load(path);
+        std::cout << "Vertex count: " << builder.vertices.size() << std::endl;
+        return std::make_unique<Model>(device, builder);
     }
 
 

@@ -28,8 +28,8 @@ namespace Vengine {
         };
 
         KeyMappingSet keys;
-        float         move_speed = 3.F;
-        float         look_speed = 1.5F;
+        float         move_speed = 1.5F;
+        float         look_speed = 1.F;
 
         void move_in_plane_XZ(GLFWwindow *window, float dt, GameObject &obj) const;
     };

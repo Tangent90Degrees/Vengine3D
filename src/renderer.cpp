@@ -23,7 +23,7 @@ namespace Vengine {
         const auto res = swap_chain_->acquire_next_image(&current_image_index_);
         if (res == VK_ERROR_OUT_OF_DATE_KHR) {
             recreate_swap_chain();
-            return nullptr;
+            return VK_NULL_HANDLE;
         }
 
         if (res != VK_SUCCESS && res != VK_SUBOPTIMAL_KHR) {

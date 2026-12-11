@@ -21,8 +21,8 @@ namespace Vengine {
         std::vector<VkDynamicState>            dynamic_state_enables;
         VkPipelineDynamicStateCreateInfo       dynamic_state_info;
 
-        VkPipelineLayout pipeline_layout = nullptr;
-        VkRenderPass     render_pass     = nullptr;
+        VkPipelineLayout pipeline_layout = VK_NULL_HANDLE;
+        VkRenderPass     render_pass     = VK_NULL_HANDLE;
         uint32_t         subpass         = 0;
 
         PipelineConfig();
@@ -50,9 +50,9 @@ namespace Vengine {
     private:
         Device &device_;
 
-        VkPipeline     gfx_pipeline_       = nullptr;
-        VkShaderModule vert_shader_module_ = nullptr;
-        VkShaderModule frag_shader_module_ = nullptr;
+        VkPipeline     gfx_pipeline_       = VK_NULL_HANDLE;
+        VkShaderModule vert_shader_module_ = VK_NULL_HANDLE;
+        VkShaderModule frag_shader_module_ = VK_NULL_HANDLE;
 
         static std::vector<char> read_file(const std::filesystem::path &path);
 

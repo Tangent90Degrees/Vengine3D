@@ -120,16 +120,16 @@ namespace Vengine {
         bool                    check_device_extension_support(VkPhysicalDevice device) const;
         SwapChainSupportDetails query_swap_chain_support(VkPhysicalDevice device) const;
 
-        VkInstance               instance_        = nullptr;
-        VkDebugUtilsMessengerEXT debug_messenger_ = nullptr;
+        VkInstance               instance_        = VK_NULL_HANDLE;
+        VkDebugUtilsMessengerEXT debug_messenger_ = VK_NULL_HANDLE;
         VkPhysicalDevice         physical_device_ = VK_NULL_HANDLE;
-        VkCommandPool            command_pool_    = nullptr;
+        VkCommandPool            command_pool_    = VK_NULL_HANDLE;
         Window &                 window_;
 
-        VkDevice     device_         = nullptr;
-        VkSurfaceKHR surface_        = nullptr;
-        VkQueue      graphics_queue_ = nullptr;
-        VkQueue      present_queue_  = nullptr;
+        VkDevice     device_         = VK_NULL_HANDLE;
+        VkSurfaceKHR surface_        = VK_NULL_HANDLE;
+        VkQueue      graphics_queue_ = VK_NULL_HANDLE;
+        VkQueue      present_queue_  = VK_NULL_HANDLE;
 
         const std::vector<const char *> validation_layers_ = { "VK_LAYER_KHRONOS_validation" };
         const std::vector<const char *> device_extensions_ = { VK_KHR_SWAPCHAIN_EXTENSION_NAME };
