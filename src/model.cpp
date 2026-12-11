@@ -5,6 +5,7 @@
 
 
 #include <iostream>
+#define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/hash.hpp>
 
 #include "model.h"
@@ -78,16 +79,11 @@ namespace Vengine {
                         attrib.vertices[3 * vertex_index + 2]
                     };
 
-                    const size_t color_index = 3 * vertex_index + 2;
-
-                    vertex.color =
-                        color_index < attrib.colors.size()
-                            ? glm::vec3 {
-                                attrib.colors[color_index - 2],
-                                attrib.colors[color_index - 1],
-                                attrib.colors[color_index - 0]
-                            }
-                            : glm::vec3 { 1.F, 1.F, 1.F };
+                    vertex.color = {
+                        attrib.colors[3 * vertex_index + 0],
+                        attrib.colors[3 * vertex_index + 1],
+                        attrib.colors[3 * vertex_index + 2]
+                    };
                 }
 
                 if (normal_index >= 0) {
