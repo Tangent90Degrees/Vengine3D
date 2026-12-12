@@ -35,20 +35,33 @@ namespace Vengine {
 
 
     std::vector<VkVertexInputAttributeDescription> Model::Vertex::attribute_descriptions() {
-        return {
-            {
-                .location = 0,
-                .binding  = 0,
-                .format   = VK_FORMAT_R32G32B32_SFLOAT,
-                .offset   = offsetof(Vertex, position)
-            },
-            {
-                .location = 1,
-                .binding  = 0,
-                .format   = VK_FORMAT_R32G32B32_SFLOAT,
-                .offset   = offsetof(Vertex, color)
-            }
-        };
+        std::vector<VkVertexInputAttributeDescription> attribute_descriptions;
+        attribute_descriptions.push_back({
+            .location = 0,
+            .binding  = 0,
+            .format   = VK_FORMAT_R32G32B32_SFLOAT,
+            .offset   = offsetof(Vertex, position)
+        });
+        attribute_descriptions.push_back({
+            .location = 1,
+            .binding  = 0,
+            .format   = VK_FORMAT_R32G32B32_SFLOAT,
+            .offset   = offsetof(Vertex, color)
+        });
+        attribute_descriptions.push_back({
+            .location = 2,
+            .binding  = 0,
+            .format   = VK_FORMAT_R32G32B32_SFLOAT,
+            .offset   = offsetof(Vertex, normal)
+        });
+        attribute_descriptions.push_back({
+            .location = 3,
+            .binding  = 0,
+            .format   = VK_FORMAT_R32G32_SFLOAT,
+            .offset   = offsetof(Vertex, uv)
+        });
+
+        return attribute_descriptions;
     }
 
 

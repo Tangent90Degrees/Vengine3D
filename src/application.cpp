@@ -64,16 +64,31 @@ namespace Vengine {
 
 
     void Application::load_game_objects() {
-        const std::shared_ptr model = Model::create_from_file(
-            device_,
-            std::filesystem::path(MODEL_DIR) / "smooth_vase.obj"
-        );
+        {
+            const std::shared_ptr model = Model::create_from_file(
+                device_,
+                std::filesystem::path(MODEL_DIR) / "smooth_vase.obj"
+            );
 
-        auto game_object = GameObject::create();
+            auto game_object = GameObject::create();
 
-        game_object.model                 = model;
-        game_object.transform.translation = { 0.F, 0.F, 2.5F };
-        game_object.transform.scale       = { 3.F, 3.F, 3.F };
-        game_objects_.push_back(std::move(game_object));
+            game_object.model                 = model;
+            game_object.transform.translation = { -.5F, .5F, 2.5F };
+            game_object.transform.scale       = { 3.F, 2.F, 3.F };
+            game_objects_.push_back(std::move(game_object));
+        }
+        {
+            const std::shared_ptr model = Model::create_from_file(
+                device_,
+                std::filesystem::path(MODEL_DIR) / "flat_vase.obj"
+            );
+
+            auto game_object = GameObject::create();
+
+            game_object.model                 = model;
+            game_object.transform.translation = { .5F, .5F, 2.5F };
+            game_object.transform.scale       = { 3.F, 2.F, 3.F };
+            game_objects_.push_back(std::move(game_object));
+        }
     }
 }

@@ -21,48 +21,9 @@ namespace Vengine {
          * Calculates the transformation 4 * 4 matrix
          * @return The matrix corresponds to translate * Ry * Rx * Rz * scale transformation
          */
-        [[nodiscard]] glm::mat4 mat() const {
-            // auto transform = glm::translate(glm::mat4(1.F), translation);
-            //
-            // transform = glm::rotate(transform, rotation.y, { 0.F, 1.F, 0.F });
-            // transform = glm::rotate(transform, rotation.x, { 1.F, 0.F, 0.F });
-            // transform = glm::rotate(transform, rotation.z, { 0.F, 0.F, 1.F });
-            //
-            // transform = glm::scale(transform, scale);
-            // return transform;
-            const float c3 = glm::cos(rotation.z);
-            const float s3 = glm::sin(rotation.z);
-            const float c2 = glm::cos(rotation.x);
-            const float s2 = glm::sin(rotation.x);
-            const float c1 = glm::cos(rotation.y);
-            const float s1 = glm::sin(rotation.y);
-            return {
-                {
-                    scale.x * (c1 * c3 + s1 * s2 * s3),
-                    scale.x * (c2 * s3),
-                    scale.x * (c1 * s2 * s3 - c3 * s1),
-                    0.F
-                },
-                {
-                    scale.y * (c3 * s1 * s2 - c1 * s3),
-                    scale.y * (c2 * c3),
-                    scale.y * (c1 * c3 * s2 + s1 * s3),
-                    0.F
-                },
-                {
-                    scale.z * (c2 * s1),
-                    scale.z * -s2,
-                    scale.z * (c1 * c2),
-                    0.F
-                },
-                {
-                    translation.x,
-                    translation.y,
-                    translation.z,
-                    1.F
-                }
-            };
-        }
+        [[nodiscard]] glm::mat4 mat() const;
+
+        [[nodiscard]] glm::mat3 normal_mat() const;
     };
 
     class GameObject {

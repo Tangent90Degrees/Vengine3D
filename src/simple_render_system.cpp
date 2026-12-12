@@ -12,8 +12,7 @@ namespace Vengine {
     namespace {
         struct SimplePushConstantData {
             glm::mat4 transform { 1.F };
-            alignas(16)
-            glm::vec3 color;
+            glm::mat4 normal_mat { 1.F };
         };
     }
 
@@ -39,8 +38,8 @@ namespace Vengine {
 
         for (auto &obj : game_objects) {
             SimplePushConstantData push {
-                .transform = projection_view * obj.transform.mat(),
-                .color     = obj.color
+                .transform  = projection_view * obj.transform.mat(),
+                .normal_mat = obj.transform.normal_mat()
             };
 
             vkCmdPushConstants(
